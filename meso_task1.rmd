@@ -1,0 +1,50 @@
+---
+title: "meso_task1"
+author: "VuH"
+date: "2025-10-27"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## test twitter
+
+
+
+
+```{r igraph}
+library(igraph)
+
+# 1) Read the edge list
+df <- read.table("twitter_combined.txt", header = FALSE, col.names = c("from","to"))
+
+# 2) Build a graph (Twitter follow graph is usually directed)
+g <- graph_from_data_frame(df, directed = TRUE)
+
+# (Optional) Clean up: drop self-loops & duplicate edges
+g <- simplify(g, remove.multiple = TRUE, remove.loops = TRUE)
+
+# 3) If the graph is huge, plot a manageable subgraph (e.g., giant component’s k-core)
+g_u     <- as.undirected(g, mode = "collapse")
+core    <- coreness(g_u)
+g_core  <- induced_subgraph(g_u, V(g_u)[core >= quantile(core, 0.98)])  # top 2% core
+
+# 4) Basic plot (igraph)
+plot(g_core,
+     layout = layout_with_fr(g_core),
+     vertex.size = 3,
+     vertex.label = NA,
+     edge.arrow.mode = 0,   # no arrows for clarity
+     edge.width = 0.5)
+
+```
+
+## Including Plots
+
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
